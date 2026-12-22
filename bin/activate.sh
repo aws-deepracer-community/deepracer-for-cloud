@@ -331,12 +331,17 @@ export DR_TRAIN_COMPOSE_FILE
 export DR_EVAL_COMPOSE_FILE
 export DR_LOCAL_PROFILE_ENDPOINT_URL
 
+# Get Docker version
+DOCKER_VERSION=$(docker --version | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)
+DR_DOCKER_MAJOR_VERSION=$(echo $DOCKER_VERSION | cut -d. -f1)
+export DR_DOCKER_MAJOR_VERSION
+
 if [[ -n "${DR_MINIO_COMPOSE_FILE}" ]]; then
   export MINIO_UID=$(id -u)
   export MINIO_GID=$(id -g)
   if [[ "${DR_DOCKER_STYLE,,}" == "swarm" ]]; then
 
-    if [ "$DR_DOCKER_MAJOR_VERSION" -gt 24 ]; then
+    if [[ "${DR_DOCKER_MAJOR_VERSION:-0}" -gt 24 ]]; then
       DETACH_FLAG="--detach=true"
     fi
 
@@ -372,11 +377,6 @@ fi
 if [ -n "$SIMAPP_VER" ] && ! verlte $DEPENDENCY_VERSION $SIMAPP_VER; then
   echo "WARNING: Incompatible version of Deepracer Simapp. Expected >$DEPENDENCY_VERSION. Got $SIMAPP_VER."
 fi
-
-# Get Docker version
-DOCKER_VERSION=$(docker --version | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)
-DR_DOCKER_MAJOR_VERSION=$(echo $DOCKER_VERSION | cut -d. -f1)
-export DR_DOCKER_MAJOR_VERSION
 
 ## Create a dr-local-aws command
 alias dr-local-aws='aws $DR_LOCAL_PROFILE_ENDPOINT_URL'
