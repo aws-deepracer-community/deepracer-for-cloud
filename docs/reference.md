@@ -86,7 +86,7 @@ The scripts assume that two files `system.env` containing constant configuration
 | `dr-reload` | Re-sources `bin/activate.sh` with the current configuration file.|
 | `dr-summary` | Displays the environment summary dashboard (cloud config, Docker images, running services and containers). Runs automatically on interactive shell activation unless `DR_QUIET_ACTIVATE=True`.|
 | `dr-update-env` | Loads in all environment variables from `system.env` and `run.env`.|
-| `dr-upload-custom-files` | Uploads changed configuration files from `custom_files/` into `s3://{DR_LOCAL_S3_BUCKET}/custom_files`.|
+| `dr-upload-custom-files` | Uploads changed configuration files from `custom_files/` into `s3://{DR_LOCAL_S3_BUCKET}/custom_files`. All `.json` and `.py` files are first checked for syntax errors, and nothing is uploaded if a file is invalid. Use `-f` to upload anyway.|
 | `dr-download-custom-files` | Downloads changed configuration files from `s3://{DR_LOCAL_S3_BUCKET}/custom_files` into `custom_files/`.|
 | `dr-start-training` | Starts a training session in the local VM based on current configuration.|
 | `dr-increment-training` | Updates configuration, setting the current model prefix to pretrained, and incrementing a serial.|

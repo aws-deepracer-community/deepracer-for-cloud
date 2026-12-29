@@ -124,13 +124,35 @@ function _dr_check_cpu_performance_mode {
 }
 
 function dr-upload-custom-files {
+  local source_dir="$DR_DIR/custom_files/"
+  local force=0
+
+  case "$1" in
+  "") ;;
+  -f | --force) force=1 ;;
+  *)
+    echo "Usage: dr-upload-custom-files [-f]"
+    echo "       -f, --force       Upload even if the JSON or Python validation fails."
+    [[ "$1" == "-h" || "$1" == "--help" ]]
+    return
+    ;;
+  esac
+
+  if [[ -n $DR_EXPERIMENT_NAME ]]; then
+    source_dir="$DR_DIR/experiments/$DR_EXPERIMENT_NAME/custom_files/"
+  fi
+
+  if ! python3 "$DR_DIR/scripts/upload/validate-custom-files.py" "$source_dir"; then
+    if [[ "$force" -eq 0 ]]; then
+      echo "Validation of $source_dir failed, nothing was uploaded. Use -f to upload anyway." >&2
+      return 1
+    fi
+    echo "WARNING: Validation of $source_dir failed, uploading anyway." >&2
+  fi
+
   eval CUSTOM_TARGET=$(echo s3://$DR_LOCAL_S3_BUCKET/$DR_LOCAL_S3_CUSTOM_FILES_PREFIX/)
   echo "Uploading files to $CUSTOM_TARGET"
-  if [[ -z $DR_EXPERIMENT_NAME ]]; then
-    aws $DR_LOCAL_PROFILE_ENDPOINT_URL s3 sync $DR_DIR/custom_files/ $CUSTOM_TARGET
-  else
-    aws $DR_LOCAL_PROFILE_ENDPOINT_URL s3 sync $DR_DIR/experiments/$DR_EXPERIMENT_NAME/custom_files/ $CUSTOM_TARGET
-  fi
+  aws $DR_LOCAL_PROFILE_ENDPOINT_URL s3 sync "$source_dir" $CUSTOM_TARGET
 }
 
 function dr-upload-model {
